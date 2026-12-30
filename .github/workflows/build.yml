@@ -1,0 +1,29 @@
+name: Build Inkay
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build Docker image
+        run: docker build -t inkay .
+
+      - name: Compile Inkay
+        run: docker run --rm -v "${{ github.workspace }}:/app" inkay make
+
+      - name: Upload built plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: inkay-build
+          path: |
+            *.wps
+            *.wms
